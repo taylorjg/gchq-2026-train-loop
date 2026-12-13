@@ -2,7 +2,7 @@
   "name": "gchq-2026-train-loop",
   "description": "GCHQ 2026 Christmas Challenge — Puzzle 5 train loop (solver via cadical-wasm)",
   "homepage": "https://taylorjg.github.io/gchq-2026-train-loop",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "private": true,
   "type": "module",
   "scripts": {
