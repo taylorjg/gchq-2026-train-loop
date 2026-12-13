@@ -68,7 +68,7 @@ export default function App() {
             variant="contained"
             onClick={onSolve}
             disabled={phase === "solving"}
-            sx={{ alignSelf: "center" }}
+            sx={{ alignSelf: "flex-start" }}
           >
             {phase === "solving" ? "Solving…" : "Solve"}
           </Button>
