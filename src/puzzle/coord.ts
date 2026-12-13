@@ -19,7 +19,12 @@ export function svgCellRect(col: number, row: number) {
 }
 
 export const GRID_SIZE = CELL * 7;
-export const SVG_VIEW_BOX = `0 0 ${GRID_SIZE} ${GRID_SIZE}`;
+
+/** Room outside the grid for corner-count clue numbers (see Board). */
+export const CLUE_MARGIN_LEFT = 32;
+export const CLUE_MARGIN_TOP = 24;
+
+export const SVG_VIEW_BOX = `${-CLUE_MARGIN_LEFT} ${-CLUE_MARGIN_TOP} ${GRID_SIZE + CLUE_MARGIN_LEFT} ${GRID_SIZE + CLUE_MARGIN_TOP}`;
 
 export function midpointFromOrder(order: Coord[], start: Coord): Coord {
   const n = order.length;

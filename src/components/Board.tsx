@@ -42,41 +42,45 @@ export function Board({ order, highlight }: Props) {
         background: svgBg,
       }}
     >
-      {/* Clue labels */}
-      {Object.entries(PUZZLE.colCornerTotals).map(([col, n]) => {
-        const c = Number(col);
-        const { x, y } = puzzleToSvg(c, 7);
-        return (
-          <text
-            key={`col-${c}`}
-            x={x}
-            y={y - CELL / 2 - 6}
-            textAnchor="middle"
-            fontSize={14}
-            fontWeight="bold"
-            fill={labelFill}
-          >
-            {n}
-          </text>
-        );
-      })}
-      {Object.entries(PUZZLE.rowCornerTotals).map(([row, n]) => {
-        const r = Number(row);
-        const { x, y } = puzzleToSvg(1, r);
-        return (
-          <text
-            key={`row-${r}`}
-            x={x - CELL / 2 - 10}
-            y={y + 5}
-            textAnchor="end"
-            fontSize={14}
-            fontWeight="bold"
-            fill={labelFill}
-          >
-            {n}
-          </text>
-        );
-      })}
+      {/* Corner-count clues (outside grid; viewBox includes CLUE_MARGIN_*) */}
+      <g aria-label="Corner-count clues">
+        {Object.entries(PUZZLE.colCornerTotals).map(([col, n]) => {
+          const c = Number(col);
+          const { x, y } = puzzleToSvg(c, 7);
+          return (
+            <text
+              key={`col-${c}`}
+              x={x}
+              y={y - CELL / 2 - 8}
+              textAnchor="middle"
+              dominantBaseline="auto"
+              fontSize={15}
+              fontWeight="bold"
+              fill={labelFill}
+            >
+              {n}
+            </text>
+          );
+        })}
+        {Object.entries(PUZZLE.rowCornerTotals).map(([row, n]) => {
+          const r = Number(row);
+          const { x, y } = puzzleToSvg(1, r);
+          return (
+            <text
+              key={`row-${r}`}
+              x={x - CELL / 2 - 12}
+              y={y}
+              textAnchor="end"
+              dominantBaseline="middle"
+              fontSize={15}
+              fontWeight="bold"
+              fill={labelFill}
+            >
+              {n}
+            </text>
+          );
+        })}
+      </g>
 
       {/* Grid */}
       {Array.from({ length: 7 }, (_, ri) => {

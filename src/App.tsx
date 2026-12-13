@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { Board } from "./components/Board";
 import { Version } from "./components/Version";
 import { midpointFromOrder } from "./puzzle/coord";
-import { EXPECTED_ANSWER, EXPECTED_MIDPOINT, PUZZLE } from "./puzzle/instance";
+import { PUZZLE } from "./puzzle/instance";
 import type { Coord } from "./puzzle/types";
 import { solvePuzzleLoop } from "./sat/solve";
 
@@ -26,10 +26,7 @@ export default function App() {
         setOrder(result.order);
         setMid(m);
         setPhase("solved");
-        const ans = m[0] * 10 + m[1];
-        setMessage(
-          `Halfway around from the train: (${m[0]}, ${m[1]}) → answer ${ans}`
-        );
+        setMessage(`Halfway around from the train: (${m[0]}, ${m[1]})`);
       } else if (result.status === "unsat") {
         setPhase("error");
         setMessage("UNSAT — check puzzle instance / encoding.");
@@ -42,12 +39,6 @@ export default function App() {
       setMessage(String(e));
     }
   }, []);
-
-  const matchesExpected =
-    phase === "solved" &&
-    mid &&
-    mid[0] === EXPECTED_MIDPOINT[0] &&
-    mid[1] === EXPECTED_MIDPOINT[1];
 
   return (
     <>
@@ -94,15 +85,6 @@ export default function App() {
               }}
             >
               {phase === "solving" ? "Solving…" : message}
-              {matchesExpected && (
-                <Box
-                  component="span"
-                  sx={{ color: "success.main", fontWeight: "bold" }}
-                >
-                  {" "}
-                  (expected {EXPECTED_ANSWER})
-                </Box>
-              )}
             </Typography>
           </Box>
         </Box>
