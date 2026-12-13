@@ -51,7 +51,7 @@ export default function App() {
           <Box component="code" sx={{ fontFamily: "monospace" }}>
             cadical-wasm
           </Box>{" "}
-          on the main thread.
+          in the browser (~sub-second for this puzzle).
         </Typography>
         <Box
           sx={{

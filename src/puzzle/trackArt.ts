@@ -2,7 +2,7 @@ import { puzzleToSvg } from "./coord";
 
 export const CELL_SIZE = 48;
 
-/** Visual style tuned to docs/puzzle-5-grid.png */
+/** Track glyph geometry for per-cell SVG rendering */
 export const TRACK_STROKE = 2.6;
 
 const STRAIGHT_INSET = 0;
