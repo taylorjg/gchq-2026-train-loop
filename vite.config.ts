@@ -10,6 +10,7 @@ export default defineConfig({
   base: "/gchq-2026-train-loop/",
   resolve: {
     alias: {
+      "@app": path.resolve(root, "src"),
       "node:module": path.resolve(root, "src/shims/node-module-stub.ts"),
     },
   },

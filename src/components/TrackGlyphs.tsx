@@ -9,7 +9,7 @@ import {
   STRAIGHT_V_RAILS_D,
   STRAIGHT_V_TIES_D,
   TRACK_STROKE,
-} from "../puzzle/trackArt";
+} from "@app/puzzle/trackArt";
 
 type GProps = { transform: string };
 

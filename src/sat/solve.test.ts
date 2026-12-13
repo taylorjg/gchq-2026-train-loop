@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { segmentsFromOrder } from "../puzzle/loopGeometry";
-import { midpointFromOrder } from "../puzzle/coord";
-import { EXPECTED_MIDPOINT, PUZZLE } from "../puzzle/instance";
+import { midpointFromOrder } from "@app/puzzle/coord";
+import { EXPECTED_MIDPOINT, PUZZLE } from "@app/puzzle/instance";
+import { segmentsFromOrder } from "@app/puzzle/loopGeometry";
 import { solvePuzzleLoop } from "./solve";
 
 describe("solvePuzzleLoop", () => {

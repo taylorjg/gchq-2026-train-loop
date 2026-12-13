@@ -1,14 +1,14 @@
 import { useTheme } from "@mui/material/styles";
 
-import { puzzleToSvg, SVG_VIEW_BOX, svgCellRect } from "../puzzle/coord";
-import { CELL_SIZE, segmentsFromOrder } from "../puzzle/loopGeometry";
-import { PUZZLE } from "../puzzle/instance";
+import { puzzleToSvg, SVG_VIEW_BOX, svgCellRect } from "@app/puzzle/coord";
+import { CELL_SIZE, segmentsFromOrder } from "@app/puzzle/loopGeometry";
+import { PUZZLE } from "@app/puzzle/instance";
 import {
   cellGlyphTransform,
   cornerTransformFromFlow,
   fixedCornerTransform,
-} from "../puzzle/trackArt";
-import type { Coord } from "../puzzle/types";
+} from "@app/puzzle/trackArt";
+import type { Coord } from "@app/puzzle/types";
 import { CornerGlyph, StraightGlyph } from "./TrackGlyphs";
 
 const CELL = CELL_SIZE;

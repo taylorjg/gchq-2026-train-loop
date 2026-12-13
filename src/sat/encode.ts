@@ -1,6 +1,6 @@
-import { allTrackCoords, PUZZLE } from "../puzzle/instance";
-import { buildNeighborMap, isCornerCell } from "../puzzle/graph";
-import { coordKey, parseKey } from "../puzzle/types";
+import { buildNeighborMap, isCornerCell } from "@app/puzzle/graph";
+import { allTrackCoords, PUZZLE } from "@app/puzzle/instance";
+import { coordKey, parseKey } from "@app/puzzle/types";
 import { CnfBuilder, type Clause } from "./cnf";
 
 function indicesOfNeighbors(

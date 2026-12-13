@@ -9,7 +9,7 @@ import {
   type EncodedPuzzle,
 } from "./encode";
 import type { Clause } from "./cnf";
-import type { Coord } from "../puzzle/types";
+import type { Coord } from "@app/puzzle/types";
 
 export type SolveResult =
   | { status: "sat"; order: Coord[] }

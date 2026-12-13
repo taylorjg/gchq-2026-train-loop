@@ -1,12 +1,12 @@
 import { Box, Button, Container, Typography } from "@mui/material";
 import { useCallback, useState } from "react";
 
-import { Board } from "./components/Board";
-import { Version } from "./components/Version";
-import { midpointFromOrder } from "./puzzle/coord";
-import { PUZZLE } from "./puzzle/instance";
-import type { Coord } from "./puzzle/types";
-import { solvePuzzleLoop } from "./sat/solve";
+import { Board } from "@app/components/Board";
+import { Version } from "@app/components/Version";
+import { midpointFromOrder } from "@app/puzzle/coord";
+import { PUZZLE } from "@app/puzzle/instance";
+import type { Coord } from "@app/puzzle/types";
+import { solvePuzzleLoop } from "@app/sat/solve";
 
 type Phase = "idle" | "solving" | "solved" | "error";
 
