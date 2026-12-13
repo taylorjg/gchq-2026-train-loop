@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { midpointFromOrder } from "@app/puzzle/coord";
+import { midpointFromOrder, puzzleToSvg } from "@app/puzzle/coord";
 import { EXPECTED_MIDPOINT, PUZZLE } from "@app/puzzle/instance";
 import { segmentsFromOrder } from "@app/puzzle/loopGeometry";
+import { coordKey } from "@app/puzzle/types";
+import {
+  buildLoopSampler,
+  halfwayDistanceFromTrain,
+  rotateOrderToStart,
+} from "@app/puzzle/trainPath";
 import { solvePuzzleLoop } from "./solve";
 
 describe("solvePuzzleLoop", () => {
@@ -12,6 +18,13 @@ describe("solvePuzzleLoop", () => {
     expect(result.order).toHaveLength(48);
     const mid = midpointFromOrder(result.order, PUZZLE.train);
     expect(mid).toEqual(EXPECTED_MIDPOINT);
+    const rotated = rotateOrderToStart(result.order, PUZZLE.train);
+    const midIdx = rotated.findIndex((c) => coordKey(c) === coordKey(mid));
+    expect(midIdx).toBe(24);
+    const target = puzzleToSvg(mid[0], mid[1]);
+    const halfDist = halfwayDistanceFromTrain(result.order, PUZZLE.train);
+    const pose = buildLoopSampler(rotated).sample(halfDist);
+    expect(Math.hypot(pose.x - target.x, pose.y - target.y)).toBeLessThan(6);
     const segs = segmentsFromOrder(result.order);
     expect(segs).toHaveLength(48);
     for (const s of segs) {

@@ -15,10 +15,12 @@ export default function App() {
   const [order, setOrder] = useState<Coord[] | null>(null);
   const [mid, setMid] = useState<Coord | null>(null);
   const [message, setMessage] = useState<string>("");
+  const [trainRide, setTrainRide] = useState(false);
 
   const onSolve = useCallback(async () => {
     setPhase("solving");
     setMessage("");
+    setTrainRide(false);
     try {
       const result = await solvePuzzleLoop();
       if (result.status === "sat") {
@@ -63,15 +65,30 @@ export default function App() {
             gap: 2,
           }}
         >
-          <Board order={order} highlight={mid} />
-          <Button
-            variant="contained"
-            onClick={onSolve}
-            disabled={phase === "solving"}
-            sx={{ alignSelf: "flex-start" }}
-          >
-            {phase === "solving" ? "Solving…" : "Solve"}
-          </Button>
+          <Board
+            order={order}
+            highlight={mid}
+            trainRideActive={trainRide}
+            onTrainRideComplete={() => setTrainRide(false)}
+          />
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+            <Button
+              size="small"
+              variant="contained"
+              onClick={onSolve}
+              disabled={phase === "solving" || trainRide}
+            >
+              {phase === "solving" ? "Solving…" : "Solve"}
+            </Button>
+            <Button
+              size="small"
+              variant="outlined"
+              disabled={!order || trainRide}
+              onClick={() => setTrainRide(true)}
+            >
+              Ride
+            </Button>
+          </Box>
           <Box sx={{ minHeight: "3.25rem" }}>
             <Typography
               component="p"

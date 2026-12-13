@@ -8,21 +8,28 @@ import {
   cornerTransformFromFlow,
   fixedCornerTransform,
 } from "@app/puzzle/trackArt";
-import type { Coord } from "@app/puzzle/types";
+import { headingFromLoop } from "@app/puzzle/trainPath";
+import { coordKey, type Coord } from "@app/puzzle/types";
+
+import { AnimatedTrain } from "./AnimatedTrain";
 import { CornerGlyph, StraightGlyph } from "./TrackGlyphs";
+import { TrainMarker } from "./TrainMarker";
 
 const CELL = CELL_SIZE;
-/** Locomotive icon — most of the cell but clear of rails and grid lines */
-const TRAIN_FONT_SIZE = Math.floor(CELL_SIZE * 0.72);
-/** Negative = up in SVG; sits on horizontal rail at row 7 */
-const TRAIN_DY = -4;
 
 type Props = {
   order: Coord[] | null;
   highlight?: Coord | null;
+  trainRideActive?: boolean;
+  onTrainRideComplete?: () => void;
 };
 
-export function Board({ order, highlight }: Props) {
+export function Board({
+  order,
+  highlight,
+  trainRideActive = false,
+  onTrainRideComplete,
+}: Props) {
   const theme = useTheme();
   const segments = order ? segmentsFromOrder(order) : [];
   const svgBg = theme.palette.background.paper;
@@ -160,26 +167,21 @@ export function Board({ order, highlight }: Props) {
         );
       })()}
 
-      {/* Train (emoji defaults left; flip to face east along the loop) */}
-      {(() => {
-        const { x, y } = puzzleToSvg(PUZZLE.train[0], PUZZLE.train[1]);
-        return (
-          <g
-            transform={`translate(${x}, ${y + TRAIN_DY}) scale(-1, 1)`}
-            aria-label="Train"
-          >
-            <text
-              x={0}
-              y={0}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fontSize={TRAIN_FONT_SIZE}
-            >
-              🚂
-            </text>
-          </g>
-        );
-      })()}
+      {order && trainRideActive ? (
+        <AnimatedTrain
+          key={order.map((c) => coordKey(c)).join("|")}
+          order={order}
+          active
+          onLoopComplete={onTrainRideComplete}
+        />
+      ) : (
+        (() => {
+          const { x, y } = puzzleToSvg(PUZZLE.train[0], PUZZLE.train[1]);
+          const angleDeg =
+            order != null ? headingFromLoop(order, PUZZLE.train) : 0;
+          return <TrainMarker x={x} y={y} angleDeg={angleDeg} />;
+        })()
+      )}
 
       {highlight &&
         (() => {
