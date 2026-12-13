@@ -1,3 +1,5 @@
+import { useTheme } from "@mui/material/styles";
+
 import { puzzleToSvg, SVG_VIEW_BOX, svgCellRect } from "../puzzle/coord";
 import { CELL_SIZE, segmentsFromOrder } from "../puzzle/loopGeometry";
 import { PUZZLE } from "../puzzle/instance";
@@ -21,13 +23,24 @@ type Props = {
 };
 
 export function Board({ order, highlight }: Props) {
+  const theme = useTheme();
   const segments = order ? segmentsFromOrder(order) : [];
+  const svgBg = theme.palette.background.paper;
+  const cellFill = theme.palette.grey[900];
+  const blockedFill = theme.palette.grey[800];
+  const gridStroke = theme.palette.divider;
+  const labelFill = theme.palette.text.primary;
+  const midpointStroke = theme.palette.error.main;
 
   return (
     <svg
       viewBox={SVG_VIEW_BOX}
       width="100%"
-      style={{ maxWidth: 420, background: "#faf8f5" }}
+      style={{
+        display: "block",
+        maxWidth: 420,
+        background: svgBg,
+      }}
     >
       {/* Clue labels */}
       {Object.entries(PUZZLE.colCornerTotals).map(([col, n]) => {
@@ -41,6 +54,7 @@ export function Board({ order, highlight }: Props) {
             textAnchor="middle"
             fontSize={14}
             fontWeight="bold"
+            fill={labelFill}
           >
             {n}
           </text>
@@ -57,6 +71,7 @@ export function Board({ order, highlight }: Props) {
             textAnchor="end"
             fontSize={14}
             fontWeight="bold"
+            fill={labelFill}
           >
             {n}
           </text>
@@ -78,8 +93,8 @@ export function Board({ order, highlight }: Props) {
               y={y}
               width={w}
               height={h}
-              fill={blocked ? "#ddd" : "#fff"}
-              stroke="#bbb"
+              fill={blocked ? blockedFill : cellFill}
+              stroke={gridStroke}
               strokeWidth={1}
             />
           );
@@ -172,7 +187,7 @@ export function Board({ order, highlight }: Props) {
               width={w}
               height={h}
               fill="none"
-              stroke="#c00"
+              stroke={midpointStroke}
               strokeWidth={3}
               pointerEvents="none"
               aria-label="Halfway point"

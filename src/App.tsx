@@ -1,4 +1,6 @@
+import { Box, Button, Container, Typography } from "@mui/material";
 import { useCallback, useState } from "react";
+
 import { Board } from "./components/Board";
 import { Version } from "./components/Version";
 import { midpointFromOrder } from "./puzzle/coord";
@@ -41,62 +43,71 @@ export default function App() {
     }
   }, []);
 
+  const matchesExpected =
+    phase === "solved" &&
+    mid &&
+    mid[0] === EXPECTED_MIDPOINT[0] &&
+    mid[1] === EXPECTED_MIDPOINT[1];
+
   return (
-    <main
-      style={{
-        fontFamily: "system-ui, sans-serif",
-        maxWidth: 480,
-        margin: "0 auto",
-        padding: "1rem",
-      }}
-    >
-      <h1 style={{ fontSize: "1.25rem" }}>GCHQ 2026 — train loop</h1>
-      <p style={{ fontSize: "0.9rem", color: "#444" }}>
-        One loop, corner-count clues, train at (6,7). Solve uses{" "}
-        <code>cadical-wasm</code> on the main thread.
-      </p>
-      <button
-        type="button"
-        onClick={onSolve}
-        disabled={phase === "solving"}
-        style={{
-          padding: "0.5rem 1rem",
-          fontSize: "1rem",
-          marginBottom: "1rem",
-        }}
-      >
-        {phase === "solving" ? "Solving…" : "Solve"}
-      </button>
-      <Board order={order} highlight={mid} />
-      <div
-        style={{
-          marginTop: "1rem",
-          minHeight: "3.25rem",
-        }}
-      >
-        <p
-          role="status"
-          aria-live="polite"
-          style={{
-            margin: 0,
-            fontSize: "0.95rem",
-            fontWeight: phase === "solved" ? "bold" : "normal",
-            color: phase === "error" ? "#a00" : "#111",
+    <>
+      <Container maxWidth="sm" sx={{ py: 2 }}>
+        <Typography variant="h5" component="h1" gutterBottom>
+          GCHQ 2026 — Train Loop
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          One loop, corner-count clues, train at (6,7). Solve uses{" "}
+          <Box component="code" sx={{ fontFamily: "monospace" }}>
+            cadical-wasm
+          </Box>{" "}
+          on the main thread.
+        </Typography>
+        <Box
+          sx={{
+            maxWidth: 420,
+            width: "100%",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "stretch",
+            gap: 2,
           }}
         >
-          {phase === "solving" ? "Solving…" : message}
-          {phase === "solved" &&
-            mid &&
-            mid[0] === EXPECTED_MIDPOINT[0] &&
-            mid[1] === EXPECTED_MIDPOINT[1] && (
-              <span style={{ color: "green", fontWeight: "bold" }}>
-                {" "}
-                (expected {EXPECTED_ANSWER})
-              </span>
-            )}
-        </p>
-      </div>
+          <Board order={order} highlight={mid} />
+          <Button
+            variant="contained"
+            onClick={onSolve}
+            disabled={phase === "solving"}
+            sx={{ alignSelf: "center" }}
+          >
+            {phase === "solving" ? "Solving…" : "Solve"}
+          </Button>
+          <Box sx={{ minHeight: "3.25rem" }}>
+            <Typography
+              component="p"
+              role="status"
+              aria-live="polite"
+              variant="body2"
+              color={phase === "error" ? "error" : "text.primary"}
+              sx={{
+                m: 0,
+                fontWeight: phase === "solved" ? "bold" : "regular",
+              }}
+            >
+              {phase === "solving" ? "Solving…" : message}
+              {matchesExpected && (
+                <Box
+                  component="span"
+                  sx={{ color: "success.main", fontWeight: "bold" }}
+                >
+                  {" "}
+                  (expected {EXPECTED_ANSWER})
+                </Box>
+              )}
+            </Typography>
+          </Box>
+        </Box>
+      </Container>
       <Version />
-    </main>
+    </>
   );
 }

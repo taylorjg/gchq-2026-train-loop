@@ -1,12 +1,24 @@
+import { Typography } from "@mui/material";
+
 import packageJson from "../../package.json";
 
 export function Version() {
   return (
-    <footer
+    <Typography
+      component="h2"
+      variant="caption"
+      color="text.secondary"
       aria-label="Application version"
-      style={{ marginTop: "1rem", opacity: 0.7 }}
+      sx={{
+        position: "fixed",
+        right: 0,
+        bottom: 0,
+        p: 1,
+        fontStyle: "italic",
+        fontSize: "0.7rem",
+      }}
     >
-      version: {packageJson.version}
-    </footer>
+      {packageJson.version}
+    </Typography>
   );
 }

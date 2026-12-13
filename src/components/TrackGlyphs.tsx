@@ -1,3 +1,5 @@
+import { useTheme } from "@mui/material/styles";
+
 import {
   CELL_SIZE,
   CORNER_RAILS_D,
@@ -12,11 +14,12 @@ import {
 type GProps = { transform: string };
 
 function TrackStroke({ d }: { d: string }) {
+  const theme = useTheme();
   return (
     <path
       d={d}
       fill="none"
-      stroke="#1a1a1a"
+      stroke={theme.palette.grey[500]}
       strokeWidth={TRACK_STROKE}
       strokeLinecap="round"
       strokeLinejoin="round"
