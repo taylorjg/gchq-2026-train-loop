@@ -59,7 +59,11 @@ export default function App() {
         type="button"
         onClick={onSolve}
         disabled={phase === "solving"}
-        style={{ padding: "0.5rem 1rem", fontSize: "1rem", marginBottom: "1rem" }}
+        style={{
+          padding: "0.5rem 1rem",
+          fontSize: "1rem",
+          marginBottom: "1rem",
+        }}
       >
         {phase === "solving" ? "Solving…" : "Solve"}
       </button>

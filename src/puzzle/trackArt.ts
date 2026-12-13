@@ -114,4 +114,3 @@ export function fixedCornerTransform(col: number, row: number): string {
   const local = FIXED_CORNER_LOCAL[`${col},${row}`] ?? "";
   return cellGlyphTransform(col, row, local);
 }
-

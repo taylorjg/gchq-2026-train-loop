@@ -162,7 +162,7 @@ export function Board({ order, highlight }: Props) {
         );
       })()}
 
-      {highlight && (
+      {highlight &&
         (() => {
           const { x, y, w, h } = svgCellRect(highlight[0], highlight[1]);
           return (
@@ -178,8 +178,7 @@ export function Board({ order, highlight }: Props) {
               aria-label="Halfway point"
             />
           );
-        })()
-      )}
+        })()}
     </svg>
   );
 }
