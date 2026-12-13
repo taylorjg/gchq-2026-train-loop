@@ -7,6 +7,7 @@ import {
   buildLoopSampler,
   halfwayDistanceFromTrain,
   rotateOrderToStart,
+  trainDepartureTrackDistance,
 } from "@app/puzzle/trainPath";
 import { solvePuzzleLoop } from "./solve";
 
@@ -25,6 +26,12 @@ describe("solvePuzzleLoop", () => {
     const halfDist = halfwayDistanceFromTrain(result.order, PUZZLE.train);
     const pose = buildLoopSampler(rotated).sample(halfDist);
     expect(Math.hypot(pose.x - target.x, pose.y - target.y)).toBeLessThan(6);
+    const depart = trainDepartureTrackDistance(rotated);
+    const trainIcon = puzzleToSvg(PUZZLE.train[0], PUZZLE.train[1]);
+    const departPose = buildLoopSampler(rotated).sample(depart);
+    expect(
+      Math.hypot(departPose.x - trainIcon.x, departPose.y - trainIcon.y)
+    ).toBeLessThan(8);
     const segs = segmentsFromOrder(result.order);
     expect(segs).toHaveLength(48);
     for (const s of segs) {

@@ -9,11 +9,19 @@ type Props = {
   y: number;
   angleDeg: number;
   pulseScale?: number;
+  opacity?: number;
 };
 
-export function TrainMarker({ x, y, angleDeg, pulseScale = 1 }: Props) {
+export function TrainMarker({
+  x,
+  y,
+  angleDeg,
+  pulseScale = 1,
+  opacity = 1,
+}: Props) {
   return (
     <g
+      opacity={opacity}
       transform={`translate(${x}, ${y + TRAIN_DY}) rotate(${angleDeg}) scale(${-pulseScale}, ${pulseScale})`}
       aria-label="Train"
     >

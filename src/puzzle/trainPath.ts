@@ -1,7 +1,7 @@
 import { midpointFromOrder, puzzleToSvg } from "./coord";
 import { dirBetween } from "./graph";
 import { CELL_SIZE } from "./loopGeometry";
-import { trackCenterlinePoints } from "./trackCenterline";
+import { buildTrackPath, trackCenterlinePoints } from "./trackCenterline";
 import { coordKey, type Coord } from "./types";
 
 /** Half-window for tangent from position samples (smooth rotation at corners). */
@@ -100,6 +100,24 @@ export function buildLoopSampler(
   return buildLoopSamplerFromPoints(pts, tangentHalfWindow);
 }
 
+/** Arc length along the loop to the train cell centre (matches idle cell-centre icon). */
+export function trainDepartureTrackDistance(orderFromTrain: Coord[]): number {
+  const centers = buildTrackPath(orderFromTrain).distanceAtCellCenter;
+  return centers[0] ?? 0;
+}
+
+/** Forward distance along a closed loop from `fromDist` to `toDist`. */
+export function trackDistanceAheadOf(
+  fromDist: number,
+  toDist: number,
+  totalLength: number
+): number {
+  if (totalLength <= 0) return 0;
+  let delta = toDist - fromDist;
+  if (delta < 0) delta += totalLength;
+  return delta;
+}
+
 /** Arc length along cell-centre polyline (tests / legacy). */
 export function distanceToCellIndex(
   orderFromTrain: Coord[],
@@ -129,6 +147,13 @@ export function halfwayDistanceFromTrain(order: Coord[], start: Coord): number {
   const trackTotal = buildLoopSampler(rotated).totalLength;
   if (chordTotal <= 0) return 0;
   return (chordArrival / chordTotal) * trackTotal;
+}
+
+/** Pose on the rail at the train cell centre (idle icon alignment). */
+export function idleTrainPose(order: Coord[], start: Coord): TrainPose {
+  const rotated = rotateOrderToStart(order, start);
+  const sampler = buildLoopSampler(rotated);
+  return sampler.sample(trainDepartureTrackDistance(rotated));
 }
 
 /** Heading (degrees) for the first step leaving `start` on `order`. */

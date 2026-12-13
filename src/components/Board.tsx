@@ -1,4 +1,5 @@
 import { useTheme } from "@mui/material/styles";
+import { useMemo, useState } from "react";
 
 import { puzzleToSvg, SVG_VIEW_BOX, svgCellRect } from "@app/puzzle/coord";
 import { CELL_SIZE, segmentsFromOrder } from "@app/puzzle/loopGeometry";
@@ -8,7 +9,7 @@ import {
   cornerTransformFromFlow,
   fixedCornerTransform,
 } from "@app/puzzle/trackArt";
-import { headingFromLoop } from "@app/puzzle/trainPath";
+import { idleTrainPose } from "@app/puzzle/trainPath";
 import { coordKey, type Coord } from "@app/puzzle/types";
 
 import { AnimatedTrain } from "./AnimatedTrain";
@@ -31,6 +32,22 @@ export function Board({
   onTrainRideComplete,
 }: Props) {
   const theme = useTheme();
+  const orderKey = useMemo(
+    () => (order ? order.map((c) => coordKey(c)).join("|") : ""),
+    [order]
+  );
+  const idlePose = useMemo(
+    () => (order ? idleTrainPose(order, PUZZLE.train) : null),
+    [order]
+  );
+  const [angleAfterRide, setAngleAfterRide] = useState<Record<string, number>>(
+    {}
+  );
+  const trainAngleDeg =
+    orderKey && idlePose ? (angleAfterRide[orderKey] ?? idlePose.angleDeg) : 0;
+  const [trackBlend, setTrackBlend] = useState(0);
+  const trainAnchor = puzzleToSvg(PUZZLE.train[0], PUZZLE.train[1]);
+
   const segments = order ? segmentsFromOrder(order) : [];
   const svgBg = theme.palette.background.paper;
   const cellFill = theme.palette.grey[900];
@@ -167,20 +184,35 @@ export function Board({
         );
       })()}
 
-      {order && trainRideActive ? (
-        <AnimatedTrain
-          key={order.map((c) => coordKey(c)).join("|")}
-          order={order}
-          active
-          onLoopComplete={onTrainRideComplete}
-        />
+      {order ? (
+        <>
+          <TrainMarker
+            x={trainAnchor.x}
+            y={trainAnchor.y}
+            angleDeg={trainAngleDeg}
+            opacity={trainRideActive ? 1 - trackBlend : 1}
+          />
+          {trainRideActive ? (
+            <AnimatedTrain
+              key={order.map((c) => coordKey(c)).join("|")}
+              order={order}
+              active
+              initialAngleDeg={trainAngleDeg}
+              trackBlend={trackBlend}
+              onBlendChange={setTrackBlend}
+              onLoopComplete={(pose) => {
+                setTrackBlend(0);
+                setAngleAfterRide((prev) => ({
+                  ...prev,
+                  [orderKey]: pose.angleDeg,
+                }));
+                onTrainRideComplete?.();
+              }}
+            />
+          ) : null}
+        </>
       ) : (
-        (() => {
-          const { x, y } = puzzleToSvg(PUZZLE.train[0], PUZZLE.train[1]);
-          const angleDeg =
-            order != null ? headingFromLoop(order, PUZZLE.train) : 0;
-          return <TrainMarker x={x} y={y} angleDeg={angleDeg} />;
-        })()
+        <TrainMarker x={trainAnchor.x} y={trainAnchor.y} angleDeg={0} />
       )}
 
       {highlight &&
