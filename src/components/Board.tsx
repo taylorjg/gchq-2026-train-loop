@@ -1,36 +1,27 @@
 import { puzzleToSvg, SVG_VIEW_BOX, svgCellRect } from "../puzzle/coord";
-import {
-  CELL_SIZE,
-  centrelinePath,
-  CORNER_D,
-  fixedCornerSvgTransform,
-} from "../puzzle/loopGeometry";
+import { CELL_SIZE, segmentsFromOrder } from "../puzzle/loopGeometry";
 import { PUZZLE } from "../puzzle/instance";
+import {
+  cellGlyphTransform,
+  cornerTransformFromFlow,
+  fixedCornerTransform,
+} from "../puzzle/trackArt";
 import type { Coord } from "../puzzle/types";
+import { CornerGlyph, StraightGlyph } from "./TrackGlyphs";
 
 const CELL = CELL_SIZE;
+/** Locomotive icon — most of the cell but clear of rails and grid lines */
+const TRAIN_FONT_SIZE = Math.floor(CELL_SIZE * 0.72);
+/** Negative = up in SVG; sits on horizontal rail at row 7 */
+const TRAIN_DY = -4;
 
 type Props = {
   order: Coord[] | null;
   highlight?: Coord | null;
 };
 
-function FixedCorner({ col, row }: { col: number; row: number }) {
-  return (
-    <g transform={fixedCornerSvgTransform(col, row)}>
-      <path
-        d={CORNER_D}
-        fill="none"
-        stroke="#1a1a1a"
-        strokeWidth={5}
-        strokeLinecap="round"
-      />
-    </g>
-  );
-}
-
 export function Board({ order, highlight }: Props) {
-  const loopPath = order ? centrelinePath(order) : null;
+  const segments = order ? segmentsFromOrder(order) : [];
 
   return (
     <svg
@@ -38,18 +29,6 @@ export function Board({ order, highlight }: Props) {
       width="100%"
       style={{ maxWidth: 420, background: "#faf8f5" }}
     >
-      <defs>
-        <symbol id="corner-tile" viewBox={`0 0 ${CELL} ${CELL}`}>
-          <path
-            d={CORNER_D}
-            fill="none"
-            stroke="#222"
-            strokeWidth={5}
-            strokeLinecap="round"
-          />
-        </symbol>
-      </defs>
-
       {/* Clue labels */}
       {Object.entries(PUZZLE.colCornerTotals).map(([col, n]) => {
         const c = Number(col);
@@ -107,27 +86,44 @@ export function Board({ order, highlight }: Props) {
         });
       })}
 
-      {/* Fixed corner glyphs (starting grid only — avoid double-draw with solved loop) */}
-      {!loopPath && (
-        <>
-          <FixedCorner col={1} row={7} />
-          <FixedCorner col={7} row={7} />
-          <FixedCorner col={1} row={1} />
-          <FixedCorner col={7} row={1} />
-        </>
-      )}
+      <g aria-label="Track">
+        {segments.length === 0 &&
+          (
+            [
+              [1, 7],
+              [7, 7],
+              [1, 1],
+              [7, 1],
+            ] as const
+          ).map(([col, row]) => (
+            <CornerGlyph
+              key={`fixed-${col},${row}`}
+              transform={fixedCornerTransform(col, row)}
+            />
+          ))}
 
-      {/* Solved loop: one closed path through cell centres (round joins ≈ bends) */}
-      {loopPath && (
-        <path
-          d={loopPath}
-          fill="none"
-          stroke="#1a1a1a"
-          strokeWidth={6}
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-      )}
+        {segments.map((s, i) => {
+          if (s.kind === "straight") {
+            return (
+              <StraightGlyph
+                key={i}
+                axis={s.axis}
+                transform={cellGlyphTransform(s.col, s.row)}
+              />
+            );
+          }
+          return (
+            <CornerGlyph
+              key={i}
+              transform={cellGlyphTransform(
+                s.col,
+                s.row,
+                cornerTransformFromFlow(s.din, s.dout)
+              )}
+            />
+          );
+        })}
+      </g>
 
       {/* Colin */}
       {(() => {
@@ -145,39 +141,44 @@ export function Board({ order, highlight }: Props) {
         );
       })()}
 
-      {/* Train */}
+      {/* Train (emoji defaults left; flip to face east along the loop) */}
       {(() => {
         const { x, y } = puzzleToSvg(PUZZLE.train[0], PUZZLE.train[1]);
         return (
-          <text
-            x={x}
-            y={y + 6}
-            textAnchor="middle"
-            fontSize={22}
+          <g
+            transform={`translate(${x}, ${y + TRAIN_DY}) scale(-1, 1)`}
             aria-label="Train"
           >
-            🚂
-          </text>
+            <text
+              x={0}
+              y={0}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontSize={TRAIN_FONT_SIZE}
+            >
+              🚂
+            </text>
+          </g>
         );
       })()}
 
-      {/* Midpoint */}
       {highlight && (
-        <>
-          {(() => {
-            const { x, y } = puzzleToSvg(highlight[0], highlight[1]);
-            return (
-              <circle
-                cx={x}
-                cy={y}
-                r={14}
-                fill="none"
-                stroke="#c00"
-                strokeWidth={3}
-              />
-            );
-          })()}
-        </>
+        (() => {
+          const { x, y, w, h } = svgCellRect(highlight[0], highlight[1]);
+          return (
+            <rect
+              x={x}
+              y={y}
+              width={w}
+              height={h}
+              fill="none"
+              stroke="#c00"
+              strokeWidth={3}
+              pointerEvents="none"
+              aria-label="Halfway point"
+            />
+          );
+        })()
       )}
     </svg>
   );

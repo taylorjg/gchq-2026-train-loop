@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { midpointFromOrder } from "./coord";
-import { FIXED_CORNER_LOCAL, segmentsFromOrder } from "./loopGeometry";
+import { segmentsFromOrder } from "./loopGeometry";
+import { FIXED_CORNER_LOCAL } from "./trackArt";
 import type { Coord } from "./types";
 
 /** 2×2 block cycle (synthetic). */

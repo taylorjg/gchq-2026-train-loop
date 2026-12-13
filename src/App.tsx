@@ -59,32 +59,38 @@ export default function App() {
         type="button"
         onClick={onSolve}
         disabled={phase === "solving"}
-        style={{ padding: "0.5rem 1rem", fontSize: "1rem" }}
+        style={{ padding: "0.5rem 1rem", fontSize: "1rem", marginBottom: "1rem" }}
       >
         {phase === "solving" ? "Solving…" : "Solve"}
       </button>
-      {message && (
+      <Board order={order} highlight={mid} />
+      <div
+        style={{
+          marginTop: "1rem",
+          minHeight: "3.25rem",
+        }}
+      >
         <p
           role="status"
+          aria-live="polite"
           style={{
-            marginTop: "0.75rem",
+            margin: 0,
+            fontSize: "0.95rem",
             fontWeight: phase === "solved" ? "bold" : "normal",
+            color: phase === "error" ? "#a00" : "#111",
           }}
         >
-          {message}
+          {phase === "solving" ? "Solving…" : message}
           {phase === "solved" &&
             mid &&
             mid[0] === EXPECTED_MIDPOINT[0] &&
             mid[1] === EXPECTED_MIDPOINT[1] && (
-              <span style={{ color: "green" }}>
+              <span style={{ color: "green", fontWeight: "bold" }}>
                 {" "}
                 (expected {EXPECTED_ANSWER})
               </span>
             )}
         </p>
-      )}
-      <div style={{ marginTop: "1rem" }}>
-        <Board order={order} highlight={mid} />
       </div>
       <Version />
     </main>
