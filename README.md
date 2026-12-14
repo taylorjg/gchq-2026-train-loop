@@ -53,6 +53,16 @@ npm run build
 
 Tag `v*.*.*` after CI passes; or `npm run deploy` locally.
 
+## Screenshots
+
+**Before solve** — loop not drawn yet; **Solve** finds a Hamiltonian cycle satisfying the corner clues.
+
+![Train loop board before solve](screenshots/train-loop-before.png)
+
+**After solve** — full loop, halfway cell highlighted, **Ride** runs one lap with a pulse at the midpoint.
+
+![Train loop board after solve](screenshots/train-loop-after.png)
+
 ## Links
 
 ### This project
