@@ -45,9 +45,7 @@ function areAdjacent(
   return Object.values(nbrs).includes(b);
 }
 
-export function encodeHamiltonianCycle(
-  extraClauses: Clause[] = []
-): EncodedPuzzle {
+export function encodeHamiltonianCycle(): EncodedPuzzle {
   const builder = new CnfBuilder();
   const cells = cellOrder();
   const n = cells.length;
@@ -78,8 +76,6 @@ export function encodeHamiltonianCycle(
       }
     }
   }
-
-  for (const c of extraClauses) builder.clauses.push(c);
 
   const cor = encodeCornerCounts(builder, { cells, n, x, neighbors });
 
@@ -162,19 +158,6 @@ function encodeCornerCounts(
   }
 
   return cor;
-}
-
-/** Clause forbidding exactly this order (array of cell keys per time step). */
-export function forbidOrderClause(
-  encoded: EncodedPuzzle,
-  orderKeys: string[]
-): Clause {
-  const lits: number[] = [];
-  for (let t = 0; t < encoded.n; t++) {
-    const ci = encoded.cells.indexOf(orderKeys[t]!);
-    lits.push(-encoded.x[ci]![t]!);
-  }
-  return lits;
 }
 
 export function decodeOrder(

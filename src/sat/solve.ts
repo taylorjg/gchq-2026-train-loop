@@ -1,14 +1,11 @@
 import type { Cadical } from "cadical-wasm";
 import { createCadicalSolver } from "./cadicalModule";
 import {
-  checkCornerConstraints,
   decodeOrder,
   encodeHamiltonianCycle,
-  forbidOrderClause,
   orderToCoords,
   type EncodedPuzzle,
 } from "./encode";
-import type { Clause } from "./cnf";
 import type { Coord } from "@app/puzzle/types";
 
 export type SolveResult =
@@ -38,35 +35,21 @@ function readAssignment(
   return map;
 }
 
-export async function solvePuzzleLoop(maxTries = 50): Promise<SolveResult> {
-  const blocked: Clause[] = [];
-  const encoded = encodeHamiltonianCycle(blocked);
+export async function solvePuzzleLoop(): Promise<SolveResult> {
+  const encoded = encodeHamiltonianCycle();
   const solver = await createCadicalSolver();
   try {
     loadClauses(solver, encoded);
-    for (let attempt = 0; attempt < maxTries; attempt++) {
-      const res = solver.solve();
-      if (res !== "satisfiable") {
-        return attempt === 0
-          ? { status: "unsat" }
-          : { status: "error", message: "blocked all models" };
-      }
-      const assignment = readAssignment(solver, encoded);
-      let orderKeys: string[];
-      try {
-        orderKeys = decodeOrder(encoded, assignment);
-      } catch (e) {
-        return { status: "error", message: String(e) };
-      }
-      const check = checkCornerConstraints(orderKeys);
-      if (check.ok) {
-        return { status: "sat", order: orderToCoords(orderKeys) };
-      }
-      const block = forbidOrderClause(encoded, orderKeys);
-      solver.addClause(block);
-      blocked.push(block);
+    if (solver.solve() !== "satisfiable") {
+      return { status: "unsat" };
     }
-    return { status: "error", message: "max corner iterations exceeded" };
+    const assignment = readAssignment(solver, encoded);
+    try {
+      const orderKeys = decodeOrder(encoded, assignment);
+      return { status: "sat", order: orderToCoords(orderKeys) };
+    } catch (e) {
+      return { status: "error", message: String(e) };
+    }
   } finally {
     solver.dispose();
   }

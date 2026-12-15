@@ -1,6 +1,6 @@
 # GCHQ 2026 train loop
 
-Train-loop puzzle: **Solve** encodes a Hamiltonian cycle as CNF, runs [cadical-wasm](https://www.npmjs.com/package/cadical-wasm) on the main thread, then filters tours by corner-count clues (iterative blocking).
+Train-loop puzzle: **Solve** encodes a Hamiltonian cycle and corner clues as CNF, then runs [cadical-wasm](https://www.npmjs.com/package/cadical-wasm) on the main thread.
 
 ### Hamiltonian cycle (what we are looking for)
 
@@ -8,15 +8,25 @@ On the 7×7 grid, Colin’s cell is blocked. Every other cell must hold track th
 
 Each cell is either a straight or a 90° corner. Selected rows and columns show **how many corner cells** lie on that line. The train sits on the loop at (6,7); halfway around the loop from there is the answer cell.
 
-### SAT solver (how **Solve** works)
+### How **Solve** works
 
-A **SAT solver** decides whether a list of constraints over true/false variables can all be satisfied at once.
+A [**SAT**](https://en.wikipedia.org/wiki/Boolean_satisfiability_problem) solver answers: “can these true/false rules all be satisfied at once?” The rules are written in [**CNF**](https://en.wikipedia.org/wiki/Conjunctive_normal_form) (AND of OR-clauses). Encoding lives in `src/sat/encode.ts`; **Solve** calls [`cadical-wasm`](https://www.npmjs.com/package/cadical-wasm) ([CaDiCaL](https://github.com/arminbiere/cadical)) once in the browser.
 
-Those constraints are written in **CNF** (conjunctive normal form): a big **AND** of **clauses**, where each clause is an **OR** of literals (a variable or its negation). Example shape: “(A or not B) **and** (B or C) **and** …” — every clause must be true; a clause is true if at least one of its literals is true. SAT solvers are built to consume problems in this form.
+**Cell vs step** — A **cell** is a board square (48 of them). A **step** is a position on the tour (0…47 around the loop). For each pair we have a variable `x[cell][step]` meaning “this cell is visited at this step,” plus helper variables for which cells are **corner** pieces on the loop.
 
-We introduce boolean variables for “which cell is visited at which step along the cycle,” plus variables marking which cells are corners. Clauses enforce: exactly one cell per step, each cell used once, consecutive steps are only between **adjacent** cells, and the corner counts for the labelled rows/columns match the clues (for a valid tour).
+**What goes into the formula** (one shot, not solved in stages):
 
-**[CaDiCaL](https://github.com/arminbiere/cadical)** (via [cadical-wasm](https://www.npmjs.com/package/cadical-wasm)) searches for a satisfying assignment. If the decoded loop fails the corner clues, we add a clause that forbids that exact tour and ask again (a small number of iterations suffices for this puzzle).
+- **Hamiltonian cycle** — exactly one cell per step; each cell used once; each step hops only to an **adjacent** cell.
+- **Corner clues** — the four grid corners must bend; each labelled row/column must contain the shown count of corner cells (same geometry as counting bends on the drawn loop).
+
+**What happens when you click Solve** (`src/sat/solve.ts`):
+
+1. Build the CNF for this puzzle instance.
+2. Run CaDiCaL **once** (`solve()`).
+3. If satisfiable, **decode** the model into a visit order and draw the loop; if not, report UNSAT.
+4. Halfway highlight and **Ride** use grid geometry (`rotateOrderToStart` at the train); SAT does not fix “step 0 = train.”
+
+Tests recount corners on the decoded tour to check the encoder; the app does not re-solve or filter tours at runtime.
 
 ### Tech choices
 

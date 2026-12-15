@@ -9,6 +9,7 @@ import {
   rotateOrderToStart,
   trainDepartureTrackDistance,
 } from "@app/puzzle/trainPath";
+import { checkCornerConstraints } from "./encode";
 import { solvePuzzleLoop } from "./solve";
 
 describe("solvePuzzleLoop", () => {
@@ -17,6 +18,8 @@ describe("solvePuzzleLoop", () => {
     expect(result.status).toBe("sat");
     if (result.status !== "sat") return;
     expect(result.order).toHaveLength(48);
+    const orderKeys = result.order.map((c) => coordKey(c));
+    expect(checkCornerConstraints(orderKeys)).toEqual({ ok: true });
     const mid = midpointFromOrder(result.order, PUZZLE.train);
     expect(mid).toEqual(EXPECTED_MIDPOINT);
     const rotated = rotateOrderToStart(result.order, PUZZLE.train);
